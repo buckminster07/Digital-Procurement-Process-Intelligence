@@ -91,7 +91,17 @@ The pipeline reports prediction-point MAE and case-weighted MAE. Improvement ove
 
 ## Dashboard
 
-The notebook displays handoff charts, workflow tables, prediction errors and the review queue. [Grafana integration instructions](grafana/README.md) provide a PostgreSQL table and queries for departmental Grafana. Real Grafana configuration requires access to a connected instance. Dashboard deployment has to be completed before claiming an implemented Grafana dashboard.
+The project includes a **14-panel local Grafana dashboard** with an automatically provisioned Prometheus data source. It displays the historical snapshot, analyzed population, aging items, rework, model errors, bottleneck handoffs and the oldest 50 candidate items. [Grafana setup instructions](grafana/README.md) cover local installation, startup, shutdown and an alternative PostgreSQL integration.
+
+```powershell
+python grafana/install_local.py
+python grafana/build_dashboard.py
+./grafana/start_local.ps1 -OutputDirectory outputs/demo
+```
+
+Open `http://127.0.0.1:3000/d/procurement-local`. Services bind to your computer's loopback interface. Viewers can open the dashboard locally without logging in. Credentials, downloaded binaries and runtime databases are excluded from Git.
+
+On lower-memory computers, `--sample-cases 10000` retains a reproducible whole-case sample while scanning the full XES file. The source label and scan counts explicitly distinguish the sampled analysis from the full source population.
 
 ## Reference and credit
 

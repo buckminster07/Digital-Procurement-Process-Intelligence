@@ -44,7 +44,7 @@ def demo_events(n_cases=1600, seed=42):
     return pd.DataFrame(rows)
 
 
-def read_xes(path):
+def read_xes(path, sample_cases=None, seed=42):
     """Stream XML traces, retaining the original within-trace sequence for ties.
 
     XML is released per trace. The resulting narrow event table still resides
@@ -53,6 +53,12 @@ def read_xes(path):
     path = Path(path)
     opener = gzip.open if path.suffix == ".gz" else open
     rows = []
+    selected_traces = []
+    rng = np.random.default_rng(seed)
+    case_count = 0
+    event_count = 0
+    if sample_cases is not None and sample_cases < 1:
+        raise ValueError("sample_cases must be positive")
     with opener(path, "rb") as handle:
         context = ET.iterparse(handle, events=("start", "end"))
         _, root = next(context)
@@ -62,19 +68,35 @@ def read_xes(path):
             attributes = {c.get("key"): c.get("value") for c in node
                           if c.tag.rsplit("}", 1)[-1] != "event"}
             events = [c for c in node if c.tag.rsplit("}", 1)[-1] == "event"]
+            trace_rows = []
             for sequence, element in enumerate(events):
                 fields = {c.get("key"): c.get("value") for c in element}
-                rows.append({"case_id": attributes.get("concept:name"),
+                trace_rows.append({"case_id": attributes.get("concept:name"),
                              "activity": fields.get("concept:name"),
                              "timestamp": fields.get("time:timestamp"),
                              "sequence": sequence,
                              "vendor": attributes.get("Vendor"),
                              "item_category": attributes.get("Item Category")
                              or attributes.get("Item category")})
+            case_count += 1
+            event_count += len(trace_rows)
+            if sample_cases is None:
+                rows.extend(trace_rows)
+            elif len(selected_traces) < sample_cases:
+                selected_traces.append(trace_rows)
+            else:
+                replacement = int(rng.integers(0, case_count))
+                if replacement < sample_cases:
+                    selected_traces[replacement] = trace_rows
             root.remove(node)
+    if sample_cases is not None:
+        rows = [row for trace in selected_traces for row in trace]
     if not rows:
         raise ValueError("No XES trace/event records found. Check the downloaded file.")
-    return pd.DataFrame(rows)
+    frame = pd.DataFrame(rows)
+    frame.attrs["source_audit"] = {"scanned_events": event_count, "scanned_cases": case_count,
+                                  "sample_cases_requested": sample_cases, "sample_seed": seed}
+    return frame
 
 
 def clean_events(raw, start_year=2018, end_year=2020):
@@ -169,7 +191,8 @@ def training_split(events):
 
 def feature_frame(frame, categories):
     values = frame[NUMERIC].copy()
-    values["activity"] = pd.Categorical(frame["activity"], categories=categories)
+    known_activity = frame["activity"].where(frame["activity"].isin(categories))
+    values["activity"] = pd.Categorical(known_activity, categories=categories)
     return values
 
 
@@ -223,6 +246,7 @@ def run_pipeline(raw, output, source, start_year=2018, end_year=2020):
     model, categories, metrics, evaluation, cutoff = fit_model(events)
     queue = snapshot_queue(events, model, categories, cutoff)
     summary = {"source": source, "quality": audit, "model": metrics,
+               "source_audit": raw.attrs.get("source_audit", {}),
                "top_five_workflow_excess_wait_share_pct": variants.head(5)["share_pct"].sum()}
     for name, frame in [("handoffs", handoffs), ("variants", variants),
                         ("review_queue", queue), ("evaluation", evaluation)]:
@@ -257,8 +281,12 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, default=Path("outputs/demo"))
     parser.add_argument("--start-year", type=int, default=2018)
     parser.add_argument("--end-year", type=int, default=2020)
+    parser.add_argument("--sample-cases", type=int, help="Uniform reservoir sample of whole XES traces")
     args = parser.parse_args()
-    data = read_xes(args.xes) if args.xes else demo_events()
-    result = run_pipeline(data, args.output, "BPI 2019" if args.xes else "SYNTHETIC DEMO",
+    data = read_xes(args.xes, sample_cases=args.sample_cases) if args.xes else demo_events()
+    source = "BPI 2019" if args.xes else "SYNTHETIC DEMO"
+    if args.xes and args.sample_cases:
+        source += f" | whole-case sample up to {args.sample_cases:,} items"
+    result = run_pipeline(data, args.output, source,
                           args.start_year, args.end_year)
     print(json.dumps(result[0], indent=2, default=_json_value))
