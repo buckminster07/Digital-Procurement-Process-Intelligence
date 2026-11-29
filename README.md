@@ -4,6 +4,22 @@ Analyze purchase-order journeys, identify handoffs associated with excess waitin
 
 [Open the notebook in Google Colab](https://colab.research.google.com/github/buckminster07/Digital-Procurement-Process-Intelligence/blob/main/notebooks/procurement_colab.ipynb)
 
+## Grafana dashboard preview
+
+Screenshots from the running local Grafana dashboard using a reproducible sample of BPI Challenge 2019. The sample retained **9,985 purchase items and 64,109 events** after cleaning. The review queue replays the historical snapshot at **10 October 2018, 22:00 UTC**. Results describe this sampled run.
+
+**Overview and model accuracy.** LightGBM MAE is 16.53 days against 19.50 days for the activity-median baseline, a measured 15.2% improvement.
+
+![Grafana overview showing sampled procurement population, aging indicators and model accuracy](docs/images/grafana-overview.jpg)
+
+**Bottleneck handoffs.** Charts rank accumulated excess waiting and typical waiting time between consecutive activities. Excess waiting is a descriptive comparison with each handoff's historical median.
+
+![Grafana bottleneck charts showing accumulated excess waiting and median handoff waiting](docs/images/grafana-bottlenecks.jpg)
+
+**Purchase-item review.** Tables show the oldest 50 candidate-open items and predictions anchored to their latest recorded events.
+
+![Grafana review tables showing purchase-item identifiers, latest activities, age and predicted remaining time](docs/images/grafana-case-review.jpg)
+
 ## Business problem
 
 A factory orders 100 bearings. Purchasing creates an order, the warehouse records a delivery, accounts payable records the invoice, and the invoice eventually clears. Price changes, partial deliveries, and payment blocks can add steps. Across many items, managers need to understand which journeys take time and which open items deserve review.
