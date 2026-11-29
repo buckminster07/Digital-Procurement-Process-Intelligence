@@ -23,6 +23,32 @@ Follow a purchase item from order creation to invoice clearance. This notebook e
 
 Example: a factory orders 100 bearings. It records goods receipt, invoice receipt and eventual clearance. The product moves from supplier to factory. This notebook tracks business events, not a vehicle's location.
 ''')
+md('''## Grafana dashboard screenshots
+
+These screenshots show the running Grafana dashboard for a reproducible **BPI Challenge 2019 sample**. After cleaning, that run retained **9,985 purchase items and 64,109 events**. Its review queue uses the historical snapshot at **10 October 2018, 22:00 UTC**.
+
+The screenshots document that sampled run. The tables and model metrics produced when you execute this notebook describe your selected input (`demo` or `real`).
+''')
+md('''### Overview and model accuracy
+
+The overview shows the analyzed population, candidate-open items, recorded rework, and prediction errors. The displayed sampled run achieved **16.53 days MAE**, compared with **19.50 days** for the activity-median baseline, a **15.2% improvement**.
+
+![Grafana overview and model accuracy](https://raw.githubusercontent.com/buckminster07/Digital-Procurement-Process-Intelligence/main/docs/images/grafana-overview.jpg)
+''')
+md('''### Bottleneck handoffs
+
+The left chart ranks accumulated excess waiting above each handoff's historical median. The right chart shows typical handoff waiting in days. These are descriptive comparisons rather than proven causes or contractual lateness.
+
+![Grafana bottleneck handoff charts](https://raw.githubusercontent.com/buckminster07/Digital-Procurement-Process-Intelligence/main/docs/images/grafana-bottlenecks.jpg)
+''')
+md('''### Purchase-item review
+
+The tables show the oldest 50 candidate-open items and their predicted remaining time as of the latest recorded event. The rows describe a historical review date. Aggregate dashboard totals cover the full candidate queue in the sampled run.
+
+![Grafana purchase-item review tables](https://raw.githubusercontent.com/buckminster07/Digital-Procurement-Process-Intelligence/main/docs/images/grafana-case-review.jpg)
+
+[Grafana installation and dashboard setup](https://github.com/buckminster07/Digital-Procurement-Process-Intelligence/tree/main/grafana)
+''')
 md('''## Cell 1 — Get the project and dependencies
 
 When opened from GitHub in Colab, clone the source and install the requirements. The commit and package versions printed below identify your run. Local notebook execution also works from the repository directory.
