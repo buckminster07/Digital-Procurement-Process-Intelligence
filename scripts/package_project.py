@@ -8,7 +8,7 @@ files = [root / name for name in
 for folder in ["notebooks", "tests", "scripts", "grafana", "data", ".github"]:
     files.extend(p for p in (root / folder).rglob("*")
                  if p.is_file() and "__pycache__" not in p.parts
-                 and p.suffix in {".py", ".ipynb", ".sql", ".md", ".yml"})
+                 and p.suffix in {".py", ".ipynb", ".sql", ".md", ".yml", ".json", ".ps1"})
 files.extend([root / "docs/methodology.md", root / "docs/glossary.md"])
 archive = root / "Digital-Procurement-Process-Intelligence.zip"
 with ZipFile(archive, "w", ZIP_DEFLATED) as bundle:

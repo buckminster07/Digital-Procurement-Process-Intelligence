@@ -165,7 +165,9 @@ md('''## Explain your result
 
 Use the measured real-data values: "I reconstructed purchase-item journeys, ranked handoffs by excess waiting, and trained a LightGBM model to predict days until first invoice clearance. I evaluated on later cases against an activity-median baseline. The historical review queue shows aging, corrective activity and event-anchored clearance estimates."
 
-Grafana setup is in `grafana/README.md`. Claim Grafana dashboard development after configuring and checking the panels in an accessible instance. Source data, model metrics and methodological limits should accompany any published results.
+The project includes a 14-panel local Grafana dashboard. Download the output ZIP from Cell 8 and extract it on your computer. Follow `grafana/README.md` to install the official local applications, then start them against that output directory. Open http://127.0.0.1:3000/d/procurement-local in your computer's browser. The dashboard shows source, historical snapshot, aging, rework, bottlenecks and prediction errors. Colab performs the analysis remotely; the downloaded snapshot supplies the local dashboard.
+
+For lower-memory real-data runs, change `read_xes(XES_PATH)` in Cell 2 to `read_xes(XES_PATH, sample_cases=10000)` and label the source as a whole-case sample. The parser scans the complete source and records both scan and sample counts.
 
 References: [BPI Challenge 2019](https://doi.org/10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1), [reference project](https://github.com/EstebanSabo07/procure-to-pay-process-mining).
 ''')
