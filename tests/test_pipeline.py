@@ -45,6 +45,12 @@ class PipelineTests(unittest.TestCase):
             path = Path(folder) / "test.xes"
             path.write_text(xml)
             events = read_xes(path)
+            path.write_text(xml.replace('</log>', xml[xml.index('<trace>'):xml.index('</log>')].replace('po_1', 'po_2') + '</log>'))
+            sampled = read_xes(path, sample_cases=1)
+            self.assertEqual(len(sampled), 2)
+            self.assertEqual(sampled["case_id"].nunique(), 1)
+            self.assertEqual(sampled.attrs["source_audit"]["scanned_cases"], 2)
+            self.assertEqual(sampled.attrs["source_audit"]["scanned_events"], 4)
         self.assertEqual(events["case_id"].tolist(), ["po_1", "po_1"])
         self.assertEqual(events["sequence"].tolist(), [0, 1])
         self.assertEqual(events["vendor"].tolist(), ["vendor_1", "vendor_1"])
@@ -73,6 +79,11 @@ class PipelineTests(unittest.TestCase):
             self.assertTrue((evaluation["predicted_days"] >= 0).all())
             self.assertAlmostEqual(handoffs["excess_days"].sum(), variants["excess_days"].sum())
             self.assertTrue((queue["days_since_last_event"] >= 0).all())
+            from grafana.exporter import render_metrics
+            payload = render_metrics(output)
+            self.assertIn('source="SYNTHETIC DEMO"', payload)
+            self.assertIn(f'procurement_open_candidates {len(queue)}', payload)
+            self.assertLessEqual(payload.count('procurement_case_idle_days{'), 50)
 
 
 if __name__ == "__main__":
