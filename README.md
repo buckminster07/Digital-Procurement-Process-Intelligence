@@ -121,7 +121,6 @@ On lower-memory computers, `--sample-cases 10000` retains a reproducible whole-c
 
 ## Reference and credit
 
-The business framing was informed by [EstebanSabo07/procure-to-pay-process-mining](https://github.com/EstebanSabo07/procure-to-pay-process-mining), which documents a broader procurement analytics application and invoice-risk classification. This repository contains an original implementation of the scope described here, including remaining-time regression. Review the original project directly for its control rules and Streamlit/Power BI implementation.
 
 Dataset citation: van Dongen, B.F. (2019), BPI Challenge 2019, 4TU.ResearchData, DOI `10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1`.
 
